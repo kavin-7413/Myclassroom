@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MyKlassroom | Unified Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2c3e50;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --bg: #f4f7f6;
+            --sidebar-width: 260px;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); overflow: hidden; }
+        .hidden { display: none !important; }
+
+        /* --- AUTH SECTION --- */
+        #auth-page {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(rgba(0,0,0,0.6), rgba(0,0,0,0.6)), url('https://images.unsplash.com/photo-1523050853064-9544f89d9841?auto=format&fit=crop&w=1350&q=80');
+            background-size: cover;
+        }
+
+        .auth-card {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+
+        .auth-tabs { display: flex; border-bottom: 2px solid #eee; margin-bottom: 25px; }
+        .tab { flex: 1; padding: 10px; border: none; background: none; cursor: pointer; font-weight: 600; color: #999; }
+        .tab.active { color: var(--primary); border-bottom: 2px solid var(--primary); }
+
+        .input-group { position: relative; margin-bottom: 15px; }
+        .input-group i { position: absolute; left: 12px; top: 15px; color: #999; }
+        .input-group input, .input-group select { 
+            width: 100%; padding: 12px 12px 12px 40px; 
+            border: 1px solid #ddd; border-radius: 6px; outline: none; 
+        }
+
+        .btn-main { 
+            width: 100%; padding: 12px; background: var(--primary); 
+            color: white; border: none; border-radius: 6px; 
+            cursor: pointer; font-weight: 600; font-size: 1rem;
+        }
+
+        /* --- DASHBOARD SECTION --- */
+        #dashboard-page { display: flex; height: 100vh; }
+
+        .sidebar { 
+            width: var(--sidebar-width); background: var(--secondary); 
+            color: white; display: flex; flex-direction: column;
+        }
+
+        .sidebar-brand { padding: 30px; text-align: center; font-size: 1.5rem; font-weight: bold; border-bottom: 1px solid #3e4f5f; }
+        
+        .nav-list { list-style: none; margin-top: 20px; flex-grow: 1; }
+        .nav-item { 
+            padding: 15px 25px; display: flex; align-items: center; 
+            gap: 15px; cursor: pointer; transition: 0.2s; 
+        }
+        .nav-item:hover, .nav-item.active { background: var(--primary); }
+        
+        .main-content { flex-grow: 1; display: flex; flex-direction: column; overflow-y: auto; }
+        .top-header { 
+            background: white; padding: 15px 30px; display: flex; 
+            justify-content: space-between; align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .view-container { padding: 30px; }
+        
+        /* Tables & Cards */
+        .data-table { 
+            width: 100%; background: white; border-collapse: collapse; 
+            border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        .data-table th, .data-table td { padding: 15px; text-align: left; border-bottom: 1px solid #eee; }
+        .data-table th { background: #f8f9fa; font-weight: 600; }
+
+        .profile-grid { display: grid; grid-template-columns: 150px 1fr; gap: 20px; background: white; padding: 25px; border-radius: 12px; }
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.8rem; }
+        .bg-success { background: #d4edda; color: #155724; }
+        .bg-danger { background: #f8d7da; color: #721c24; }
+    </style>
+</head>
+<body>
+
+    <div id="auth-page">
+        <div class="auth-card">
+            <div class="auth-tabs">
+                <button class="tab active" onclick="switchAuth('login')">Login</button>
+                <button class="tab" onclick="switchAuth('register')">Register</button>
+            </div>
+
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="input-group">
+                    <i class="material-icons">person</i>
+                    <input type="text" placeholder="Username/Email" required>
+                </div>
+                <div class="input-group">
+                    <i class="material-icons">lock</i>
+                    <input type="password" placeholder="Password" required>
+                </div>
+                <button type="submit" class="btn-main">SIGN IN</button>
+            </form>
+
+            <form id="register-form" class="hidden" onsubmit="handleLogin(event)">
+                <div class="input-group"><i class="material-icons">badge</i><input type="text" placeholder="Full Name"></div>
+                <div class="input-group"><i class="material-icons">school</i>
+                    <select><option>Select Department</option><option>Computer Science</option><option>Electronics</option></select>
+                </div>
+                <div class="input-group"><i class="material-icons">email</i><input type="email" placeholder="Email"></div>
+                <button type="submit" class="btn-main">CREATE ACCOUNT</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="dashboard-page" class="hidden">
+        <aside class="sidebar">
+            <div class="sidebar-brand">MyKlassroom</div>
+            <ul class="nav-list">
+                <li class="nav-item active" onclick="showFacility('profile')"><i class="material-icons">account_circle</i> Profile</li>
+                <li class="nav-item" onclick="showFacility('attendance')"><i class="material-icons">event_available</i> Attendance</li>
+                <li class="nav-item" onclick="showFacility('faculty')"><i class="material-icons">supervisor_account</i> Faculty</li>
+                <li class="nav-item" onclick="showFacility('subjects')"><i class="material-icons">book</i> Subjects</li>
+            </ul>
+            <div class="nav-item" onclick="location.reload()" style="color: #e74c3c;"><i class="material-icons">logout</i> Logout</div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-header">
+                <h2 id="view-title">Student Profile</h2>
+                <div class="user">Admin User <i class="material-icons">expand_more</i></div>
+            </header>
+
+            <div class="view-container">
+                <div id="view-profile" class="facility-view">
+                    <div class="profile-grid">
+                        <img src="https://via.placeholder.com/150" style="border-radius: 50%;">
+                        <div>
+                            <h2>Johnathan Doe</h2>
+                            <p><strong>ID:</strong> STU-2024-001</p>
+                            <p><strong>Course:</strong> B.Tech Computer Science</p>
+                            <p><strong>Email:</strong> john.doe@university.edu</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="view-attendance" class="facility-view hidden">
+                    <table class="data-table">
+                        <thead><tr><th>Date</th><th>Subject</th><th>Timing</th><th>Status</th></tr></thead>
+                        <tbody>
+                            <tr><td>Dec 15, 2025</td><td>Web Technology</td><td>09:00 AM</td><td><span class="badge bg-success">Present</span></td></tr>
+                            <tr><td>Dec 14, 2025</td><td>Database Systems</td><td>11:00 AM</td><td><span class="badge bg-danger">Absent</span></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="view-faculty" class="facility-view hidden">
+                    <table class="data-table">
+                        <thead><tr><th>Faculty Name</th><th>Designation</th><th>Specialization</th></tr></thead>
+                        <tbody>
+                            <tr><td>Dr. Robert Smith</td><td>HOD</td><td>Artificial Intelligence</td></tr>
+                            <tr><td>Prof. Sarah Jenkins</td><td>Asst. Professor</td><td>Cyber Security</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div id="view-subjects" class="facility-view hidden">
+                    <table class="data-table">
+                        <thead><tr><th>Code</th><th>Subject Name</th><th>Credits</th></tr></thead>
+                        <tbody>
+                            <tr><td>CS101</td><td>Introduction to Programming</td><td>4</td></tr>
+                            <tr><td>CS202</td><td>Data Structures & Algorithms</td><td>4</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // Facility Logic: Switch between Login and Registration
+        function switchAuth(type) {
+            const loginForm = document.getElementById('login-form');
+            const registerForm = document.getElementById('register-form');
+            const tabs = document.querySelectorAll('.tab');
+            
+            if(type === 'login') {
+                loginForm.classList.remove('hidden');
+                registerForm.classList.add('hidden');
+                tabs[0].classList.add('active');
+                tabs[1].classList.remove('active');
+            } else {
+                loginForm.classList.add('hidden');
+                registerForm.classList.remove('hidden');
+                tabs[1].classList.add('active');
+                tabs[0].classList.remove('active');
+            }
+        }
+
+        // State Logic: Log in and show Dashboard
+        function handleLogin(e) {
+            e.preventDefault();
+            document.getElementById('auth-page').classList.add('hidden');
+            document.getElementById('dashboard-page').classList.remove('hidden');
+        }
+
+        // Dashboard Logic: Switch between different management facilities
+        function showFacility(id) {
+            // Update Title
+            document.getElementById('view-title').innerText = id.charAt(0).toUpperCase() + id.slice(1) + " Management";
+            
+            // Hide all views
+            document.querySelectorAll('.facility-view').forEach(view => view.classList.add('hidden'));
+            
+            // Show selected view
+            document.getElementById('view-' + id).classList.remove('hidden');
+            
+            // Update Sidebar UI
+            document.querySelectorAll('.nav-item').forEach(item => item.classList.remove('active'));
+            event.currentTarget.classList.add('active');
+        }
+    </script>
+</body>
+</html>
